@@ -34,10 +34,11 @@ The products have separate repositories, data stores, infrastructure, identity b
 | DOC-014 | [Requirements Traceability](docs/01-requirements/DOC-014-traceability-matrix.md) |
 | DOC-015 | [Architecture Decision Records](docs/02-architecture/DOC-015-architecture-decisions.md) |
 | DOC-016 | [Commercialization and Business Model](docs/10-business/DOC-016-commercialization.md) |
+| DOC-017 | [Wrynch RC1 Codebase Audit](docs/07-quality/DOC-017-wrynch-codebase-audit.md) |
 
 ## Evidence and implementation status
 
-This is a requirements and target-design baseline informed by product discussions and known project context. It is **not a source-code audit**. References to existing RC capabilities are candidate/currently discussed capabilities until verified against the repository, deployed application, database migrations, and tests. Proposed endpoints and service-level objectives are targets, not claims of implemented functionality.
+This is a requirements and target-design baseline informed by product discussions and known project context. The Wrynch RC1 source-code audit is recorded separately in DOC-017. The audit is static and does not certify deployed infrastructure or live external integrations. Proposed endpoints and service-level objectives remain targets, not claims of implemented functionality.
 
 Before launch, create an implementation inventory and update each requirement with evidence: repository path, migration, API route, test, screenshot, or production observation. Do not label a capability complete solely because it appears in this specification.
 
