@@ -243,3 +243,60 @@ Wrynch RC1 has a strong functional foundation and a meaningful amount of complet
 It should not yet be treated as launch-ready. The report-send authorization ordering is the most urgent application security issue. The current VKNG Supabase RPC coupling is the largest architecture mismatch with the agreed independent-product strategy. The open catalog/security PRs should be reconciled with current main and tested before production decisions.
 
 **Recommended next engineering milestone:** merge the catalog and security corrections, then implement the independent VKNG API boundary and end-to-end contract tests before adding further AI or predictive features.
+
+
+---
+
+## 10. Supplemental cross-repository and AI artifact review — 2026-12-22
+
+### VKNG main-branch review
+
+The independent repository [wrynchdev/VKNG](https://github.com/wrynchdev/VKNG) was reviewed at main commit `880036cd0e5b28cf992148a72c8e2d4bcacd6372` (2026-11-30). Its main tree contains 67 files. The package exports the domain modules through `src/index.ts`, including validation, fitment, graph, schema, semantic validation, condition, fitment engine, state history, provenance, mappings, diagnostics, ontology linting, vision, substitution, confidence, and the Wrynch integration contract. The main CI run for that commit completed successfully.
+
+No obviously orphaned source module was identified from the reviewed export surface. A full local import-graph, coverage, and runtime reachability audit is still required before deleting any VKNG module.
+
+### VKNG PR #4 — ontology browser and record-generated graph
+
+[VKNG PR #4](https://github.com/wrynchdev/VKNG/pull/4) is open as of this supplemental review. Its CI run completed successfully on 2026-12-21. It adds:
+- ontology browser for classes, properties, and relationship predicates;
+- sample vehicle/component/inspection records;
+- a graph generated from those records and typed relationships;
+- tests for record-to-graph generation.
+
+This work is not yet part of VKNG main. Review the PR's noted ontology-direction and modeling discrepancies before merging, especially the direction of `INSTALLED_ON` and the distinction between canonical ontology classes and record references. It supports the VKNG ontology visualization roadmap but is not itself proof of a complete populated production vehicle graph.
+
+### AI artifact disposition
+
+The source references reviewed confirm that the apparent AI candidates are active:
+- `src/domain/aiStub.ts` is imported by the server AI module and the Wrynch client state store. Its deterministic photo analysis is used for demo/test mode, and its wording helper is also used by server-side AI wording validation/fallback.
+- `server/detector.ts` is imported by `server/routes.ts`; the staff training-suggestion route uses the detector when configured and falls back to the AI path when unavailable.
+- `src/ui/training.tsx` is routed by `src/ui/App.tsx` and invokes training queue, labeling, suggestion, and export actions.
+- `src/domain/training.ts` provides the shared box/label/export types and helpers.
+- `training/train.py` consumes the dataset export described in `training/README.md`.
+
+**Disposition:** retain these files. The deterministic stub must remain clearly restricted to demo/test use and must never be represented as production vision inference. The offline training script is tooling, not a deployed model. No model weights or packaged production inference artifact were found in the Wrynch-RC1 main tree.
+
+### Older Wrynch repository disposition
+
+The separate [wrynchdev/Wrynch](https://github.com/wrynchdev/Wrynch) repository is a FastAPI/SQLAlchemy implementation last updated 2026-09-25, not the current TypeScript/Supabase RC1 codebase. Its tracked `test_wrynch.db` is explicitly selected by `tests/test_core.py`; it is not an unreferenced file. No cleanup was made there. Confirm whether this repository is to be archived or maintained before removing files or changing its test setup.
+
+### Cross-repository roadmap update
+
+| Stage | Updated status |
+|---|---|
+| Stage 0 — Discovery and baseline | Partially complete. Wrynch-RC1, VKNG, the older Wrynch prototype, and empty 2.0 repositories have been distinguished. Full local dependency/coverage and deployed-environment audits remain. |
+| Stage 1 — Wrynch launch foundation | Substantially implemented in RC1, but not launch-certified. Catalog PR #48 and security PR #52 remain open; clean-checkout testing and production operations still need verification. |
+| Stage 2 — VKNG integration foundation | Partially implemented through Supabase RPCs and migrations. The independent public versioned VKNG API remains the primary architecture gap. |
+| Stage 3 — Intelligence and workflow maturity | Partially implemented. AI assistance and training-data workflow exist, but no validated deployed detector model was found. Component history and predictive workflow need end-to-end verification. |
+| Stage 4 — Ecosystem and scale | Early/partial. Tekmetric support exists in Wrynch; VKNG's ontology browser/record-generated graph is proposed in open PR #4; public developer API, sandbox, SDKs, and broader consumer ecosystem remain outstanding. |
+
+### Cleanup result
+
+No application code was deleted in this audit. The review found no AI or source-code candidate that was demonstrably unreachable or unneeded. The next safe cleanup pass should run from local clean checkouts and include:
+1. complete static import/reference graph, including dynamic imports and build-time entry points;
+2. test and coverage execution;
+3. generated-file and asset reference checks;
+4. runtime route/feature reachability;
+5. separate classification of production, demo, test, migration, seed, training, and historical source assets.
+
+Only files that are both unreachable and not required by tests, migrations, tooling, deployment, documentation, or historical source-of-truth workflows should be removed.
